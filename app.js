@@ -1,14 +1,46 @@
-const search = document.getElementById('search');
-const cards = [...document.querySelectorAll('.restaurant-card')];
-function filterCards(){
-  const q = search.value.trim().toLowerCase();
-  cards.forEach(card => card.hidden = !card.dataset.search.includes(q));
-}
-document.getElementById('searchBtn').addEventListener('click', filterCards);
-search.addEventListener('keydown', e => { if(e.key === 'Enter') filterCards(); });
-document.querySelectorAll('.order').forEach(button => {
-  button.addEventListener('click', () => {
-    const item = button.dataset.item || 'an order';
-    alert(`Thank you for your interest in ${item}. During this pilot, please call 0930320930 to order.`);
-  });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const search = document.getElementById('search');
+  const searchBtn = document.getElementById('searchBtn');
+  const searchStatus = document.getElementById('searchStatus');
+  const cards = [...document.querySelectorAll('.restaurant-card')];
+
+  function filterCards() {
+    const query = search.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const keywords = (card.dataset.search || '').toLowerCase();
+      const matches = keywords.includes(query);
+
+      card.hidden = !matches;
+
+      if (matches) {
+        visibleCount++;
+      }
+    });
+
+    if (searchStatus) {
+      if (query === '') {
+        searchStatus.textContent = '';
+      } else if (visibleCount === 0) {
+        searchStatus.textContent =
+          'No restaurants found. Please try another search.';
+      } else {
+        searchStatus.textContent =
+          `${visibleCount} result(s) found.`;
+      }
+    }
+  }
+
+  if (search && searchBtn) {
+    searchBtn.addEventListener('click', filterCards);
+    search.addEventListener('input', filterCards);
+
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        filterCards();
+      }
+    });
+  }
 });
